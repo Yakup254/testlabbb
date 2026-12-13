@@ -1,5 +1,7 @@
 #include "BooleanVector.h"
+
 #include <algorithm>
+#include <string>
 
 
 BooleanVector::BooleanVector()
@@ -435,11 +437,20 @@ BooleanVector::BitReference& BooleanVector::BitReference::operator^=(const bool 
 std::istream& operator>>(std::istream& inputStream, BooleanVector& booleanVector)
 {
     std::string bitString;
-    inputStream >> bitString;
-    for (uint32_t i = 0; i < bitString.length(); ++i)
+    if (!(inputStream >> bitString))
     {
-        char c = bitString[i];
-        assert((c == '0' || c == '1') && "Error: 0 and 1.");
+        return inputStream;
+    }
+
+    // Each character must be '0' or '1'; otherwise mark the stream as failed
+    // instead of relying on assert(), which is compiled out in release builds.
+    for (size_t i = 0; i < bitString.length(); ++i)
+    {
+        if (bitString[i] != '0' && bitString[i] != '1')
+        {
+            inputStream.setstate(std::ios::failbit);
+            return inputStream;
+        }
     }
 
     booleanVector = BooleanVector(bitString.c_str());
